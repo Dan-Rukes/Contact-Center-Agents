@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block page_title %}Admin Panel{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2 style="margin-top:0">User Management</h2>
+    {% if user_error %}<p class="error" role="alert">{{ user_error }}</p>{% endif %}
+    {% if user_success %}<p class="status" role="status">{{ user_success }}</p>{% endif %}
+
+    <h3>Current users</h3>
+    <table style="margin-bottom:16px">
+      <thead><tr><th>Username</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u }}</td>
+          <td class="split">
+            <form method="post" action="{{ url_for('admin.delete_user') }}" style="margin:0"
+                  onsubmit="return confirm('Delete user {{ u }}?')">
+              <input type="hidden" name="username" value="{{ u }}">
+              <button type="submit" class="btn danger" style="padding:4px 8px;font-size:12px">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Add user</h3>
+    <form method="post" action="{{ url_for('admin.add_user') }}" class="setting" style="margin-bottom:18px">
+      <label for="new_username">Username</label>
+      <input id="new_username" name="username" autocomplete="off" required>
+      <label for="new_user_password">Password (min 6 characters)</label>
+      <input id="new_user_password" name="password" type="password" minlength="6" required>
+      <button type="submit" class="btn primary">Create user</button>
+    </form>
+
+    <h3>Reset user password</h3>
+    <form method="post" action="{{ url_for('admin.reset_user_password') }}" class="setting">
+      <label for="reset_username">Username</label>
+      <select id="reset_username" name="username">
+        {% for u in users %}<option value="{{ u }}">{{ u }}</option>{% endfor %}
+      </select>
+      <label for="reset_password">New password</label>
+      <input id="reset_password" name="password" type="password" minlength="6" required>
+      <button type="submit" class="btn primary">Reset password</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Change your password</h2>
+    {% if pw_error %}<p class="error" role="alert">{{ pw_error }}</p>{% endif %}
+    {% if pw_success %}<p class="status" role="status">{{ pw_success }}</p>{% endif %}
+    <form method="post" action="{{ url_for('admin.change_password') }}" class="setting">
+      <label for="current_password">Current password</label>
+      <input id="current_password" name="current_password" type="password"
+             autocomplete="current-password" required>
+      <label for="new_password">New password (min 6 characters)</label>
+      <input id="new_password" name="new_password" type="password"
+             autocomplete="new-password" minlength="6" required>
+      <label for="confirm_password">Confirm new password</label>
+      <input id="confirm_password" name="confirm_password" type="password"
+             autocomplete="new-password" minlength="6" required>
+      <button type="submit" class="btn primary">Update password</button>
+    </form>
+  </div>
+
+  <p class="muted" style="margin-top:0">Each setting is configured independently.</p>
+  {% for key, value in settings.items() %}
+  <div class="card">
+    <form method="post" class="setting">
+      <label for="{{ key }}">{{ key.replace('_', ' ').title() }}</label>
+      <textarea id="{{ key }}" name="value">{{ value }}</textarea>
+      <input type="hidden" name="key" value="{{ key }}">
+      <button type="submit" class="btn primary">Save {{ key.replace('_', ' ').title() }}</button>
+    </form>
+  </div>
+  {% endfor %}
+{% endblock %}

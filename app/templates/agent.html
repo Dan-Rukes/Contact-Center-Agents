@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page_title %}Agentic Call Center Agent{% endblock %}
+{% block content %}
+  <div class="card">
+    <p class="muted" style="margin-top:0">The AI is the technical support agent and will greet you
+       first. Speak as the caller — you can talk over it, and it will stop to listen and acknowledge
+       you with brief backchannels. Tool calls (device health checks) are a later phase.</p>
+    <p class="muted"><strong>Tip:</strong> use headphones. Speaker audio can echo into your mic and
+       make the AI interrupt itself.</p>
+
+    <div id="call" data-session-url="{{ url_for('agent.session') }}">
+      <div class="controls">
+        <button id="start" class="btn primary">Call the agent</button>
+        <button id="end" class="btn danger" disabled>Hang up</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Idle</p>
+      <div id="transcript" class="transcript" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Active agent system prompt (admin-configurable)</summary>
+      <pre>{{ agent_prompt }}</pre>
+    </details>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='voice.js') }}"></script>
+  <script src="{{ url_for('static', filename='call-ui.js') }}"></script>
+{% endblock %}
